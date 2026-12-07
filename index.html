@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Время открытой воды</title>
+<link rel="preconnect" href="https://googleapis.com">
+<link rel="preconnect" href="https://gstatic.com" crossorigin>
+<link href="https://googleapis.com" rel="stylesheet">
+<style>
+:root{
+  --bg:#F5F1E8;
+  --hdr:rgba(245,241,232,.92);
+  --card:#EAE4D7;
+  --mc:#EFEAE0;
+  --ink:#242321;
+  --mut:#78746D;
+  --ln:rgba(36,35,33,.12);
+  --sh:rgba(36,35,33,.08);
+  --f:'Manrope',-apple-system,BlinkMacSystemFont,sans-serif;
+  --fs:'Cormorant Garamond',Georgia,serif;
+}
+body.dark{
+  --bg:#131315;
+  --hdr:rgba(19,19,21,.92);
+  --card:#1D1D21;
+  --mc:#19191D;
+  --ink:#ECE8DF;
+  --mut:#969188;
+  --ln:rgba(236,232,223,.12);
+  --sh:rgba(0,0,0,.45);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--f);font-weight:300;line-height:1.72;-webkit-font-smoothing:antialiased;overflow-x:hidden;transition:background .45s ease,color .45s ease}
+body.lock{overflow:hidden}
+header{position:sticky;top:0;z-index:10;background:var(--hdr);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--ln);padding:14px 24px;transition:background .45s ease,border-color .45s ease}
+.nav{max-width:1100px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{font-family:var(--fs);font-size:1.3rem;font-weight:400;letter-spacing:.02em;color:var(--ink);text-decoration:none}
+.controls{display:flex;align-items:center;gap:10px}
+.tabs{display:flex;background:var(--card);padding:4px;border-radius:99px;border:1px solid var(--ln);flex-shrink:0;transition:background .45s ease}
+.tab{font-family:var(--f);font-size:.7rem;font-weight:500;letter-spacing:.06em;text-transform:uppercase;border:none;background:none;color:var(--mut);padding:6px 15px;border-radius:99px;cursor:pointer;transition:background .3s ease,color .3s ease}
+.tab.on{background:var(--ink);color:var(--bg)}
+.theme-btn{font-family:var(--f);font-size:.7rem;font-weight:500;letter-spacing:.06em;text-transform:uppercase;background:var(--card);color:var(--ink);border:1px solid var(--ln);padding:9px 14px;border-radius:99px;cursor:pointer;transition:background .3s ease,border-color .3s ease}
+.theme-btn:hover{border-color:var(--ink)}
+main{max-width:1040px;margin:0 auto;padding:44px 24px 96px}
+.hero{text-align:center;padding:36px 0 80px;max-width:620px;margin:0 auto;animation:fadeUp .9s cubic-bezier(.22,1,.36,1) both}
+.ey{font-size:.68rem;font-weight:500;text-transform:uppercase;letter-spacing:.15em;color:var(--mut);margin-bottom:14px}
+h1{font-family:var(--fs);font-size:clamp(2.2rem,5vw,3.4rem);font-weight:400;letter-spacing:-.01em;line-height:1.12;margin-bottom:14px}
+.hero p{font-size:1.05rem;color:var(--mut)}
+.item{margin-bottom:125px;opacity:0;transform:translateY(28px);transition:opacity .95s cubic-bezier(.22,1,.36,1),transform .95s cubic-bezier(.22,1,.36,1)}
+.item.show{opacity:1;transform:translateY(0)}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;margin-bottom:32px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.pic{width:100%;height:auto;display:block;border-radius:2px;box-shadow:0 14px 36px var(--sh);cursor:zoom-in;transition:transform .6s cubic-bezier(.22,1,.36,1),box-shadow .6s ease}
+@media(hover:hover){.pic:hover{transform:scale(1.012);box-shadow:0 20px 44px var(--sh)}}
+.cap{max-width:580px;margin:28px auto 0;font-size:1.02rem;line-height:1.78}
+.split .cap{margin:0;max-width:none}
+.cap p+p{margin-top:14px}
+.poem{white-space:pre-line}
+.dt{font-size:.7rem;font-weight:400;color:var(--mut);margin-top:18px;display:block;letter-spacing:.05em}
+.mg{display:grid;grid-template-columns:1fr 1fr;gap:36px;animation:fadeUp .6s cubic-bezier(.22,1,.36,1) both}
+.mc{background:var(--mc);border:1px solid var(--ln);padding:20px;cursor:zoom-in;transition:border-color .35s ease,transform .45s cubic-bezier(.22,1,.36,1),background .45s ease}
+.mc:hover{border-color:var(--ink);transform:translateY(-3px)}
+.mc img{width:100%;aspect-ratio:3/2;object-fit:cover;display:block}
+.mq{font-size:1rem;margin-top:16px;line-height:1.68}
+.buy{margin-top:80px;padding:48px 20px;border-top:1px solid var(--ln);border-bottom:1px solid var(--ln);text-align:center;max-width:600px;margin-left:auto;margin-right:auto}
+.buy h2{font-family:var(--fs);font-size:1.85rem;font-weight:400;margin-bottom:12px}
+.buy p{font-size:.98rem;color:var(--mut);margin-bottom:24px}
+.btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.b1,.b2{font-family:var(--f);font-size:.7rem;font-weight:500;letter-spacing:.08em;text-transform:uppercase;padding:13px 24px;cursor:pointer;border:1px solid var(--ink);text-decoration:none;display:inline-block;transition:opacity .25s ease}
+.b1{background:var(--ink);color:var(--bg)}
+.b2{background:none;color:var(--ink)}
+.b1:hover,.b2:hover{opacity:.82}
+footer{text-align:center;padding:24px;font-size:.72rem;color:var(--mut)}
+.mod{display:flex;position:fixed;inset:0;z-index:99;background:var(--hdr);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:64px 20px 32px;overflow-y:auto;align-items:center;justify-content:center;opacity:0;visibility:hidden;transition:opacity .35s ease,visibility .35s ease;cursor:zoom-out}
+.mod.on{opacity:1;visibility:visible}
+.cls{position:fixed;top:16px;right:18px;font-family:var(--f);font-size:.7rem;font-weight:500;letter-spacing:.06em;text-transform:uppercase;background:var(--bg);color:var(--ink);border:1px solid var(--ln);padding:8px 16px;border-radius:99px;cursor:pointer;z-index:100;transition:border-color .25s ease}
+.cls:hover{border-color:var(--ink)}
+.mi{max-width:1040px;width:100%;text-align:center;margin:auto;transform:scale(.96);transition:transform .4s cubic-bezier(.22,1,.36,1);cursor:default}
+.mod.on .mi{transform:scale(1)}
+.mi img{max-height:78vh;width:auto;max-width:100%;margin:0 auto;display:block;border-radius:2px;box-shadow:0 20px 56px var(--sh)}
+.miq{font-size:1.08rem;line-height:1.7;margin-top:22px;max-width:620px;margin-left:auto;margin-right:auto}
+.miq:empty{display:none}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:768px){
+  header{padding:12px 14px}
+  .brand{font-size:1.1rem}
+  .controls{gap:6px}
+  .tab{font-size:.62rem;padding:6px 10px}
+  .theme-btn{font-size:.62rem;padding:8px 10px}
+  main{padding:28px 16px 64px}
+  .hero{padding:20px 0 48px}
+  .hero p{font-size:.95rem}
+   .split,.mg{grid-template-columns:1fr;gap:18px}
+  .duo{grid-template-columns:1fr 1fr;gap:8px}
+
+  .split{margin-bottom:20px}
+  .item{margin-bottom:76px}
+  .cap{margin-top:20px;font-size:.97rem;line-height:1.72}
+  .poem{white-space:normal}
+  .mc{padding:14px}
+  .mq{font-size:.95rem;margin-top:12px}
+  .buy{margin-top:56px;padding:36px 12px}
+  .btns{flex-direction:column}
+  .b1,.b2{width:100%}
+  .mod{padding:56px 12px 24px}
+  .mi img{max-height:72vh}
+  .miq{font-size:.96rem;margin-top:16px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="nav">
+    <a href="#" class="brand">Время открытой воды</a>
+    <div class="controls">
+      <div class="tabs">
+        <button class="tab on" id="ts" onclick="sm('s')">История</button>
+        <button class="tab" id="tm" onclick="sm('m')">Медитация</button>
+      </div>
+      <button class="theme-btn" id="thb" onclick="toggleTheme()" title="Переключить тему">Ночь</button>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="ey">Авторская фотокнига и созерцательная галерея</div>
+  <h1>Время открытой воды</h1>
+  <p>Наблюдения за светом, тишиной и редкими чудесами на глади реки</p>
+</section>
+
+<div id="vs">
+<article class="item"><img class="pic" src="s1.jpg" onclick="om('s1.jpg','')" alt=""><span class="dt">14 июня 2026 · 11:06</span><div class="cap poem">Космическая музыка оркестра бытия звучит ежесекундно,
+но кто из нас способен слышать её в городском шуме машин
+среди монолитов домов, в нескончаемой суете будней мегаполиса?
+
+Только во время дождя земля и небо могут соединиться друг с другом
+в акте беспредельной любви.
+Когда у меня есть возможность это созерцать,
+моему счастью нет предела,
+никогда не знаешь, как дальше развернётся эта симфония бытия.</div></article>
+
+<article class="item"><img class="pic" src="s2.jpg" onclick="om('s2.jpg','')" alt=""><span class="dt">14 июня 2026 · 11:16</span><div class="cap poem">Стих летний дождь,
+облака, гонимые ветром, открыли врата небесных чертогов.
+Белый дракон — их страж и хранитель, приглашает войти.
+Гладь реки тоже врата распахнула, так какие же выбрать?</div></article>
+
+<article class="item"><img class="pic" src="s3.jpg" onclick="om('s3.jpg','')" alt=""><span class="dt">21 июня 2026 · 21:35</span><div class="cap poem">День догорал...
+Дракон реки устал лежать на дне и решил подняться в небо.
+Закатное солнце осветило его своими лучами, и он медленно парил над водой, расправив свои огромные крылья.
+
+Когда смотришь на причудливую форму облаков,
+вдруг понимаешь, как рождаются сказки,
+и не перестаёшь удивляться, насколько прекрасен и безупречен наш мир.</div></article>
+
+<article class="item"><img class="pic" src="s4.jpg" onclick="om('s4.jpg','')" alt=""><span class="dt">16 июля 2026 · 03:12</span><div class="cap poem">3 утра.
+Что разбудило меня?
+Безмолвие ночи или кот-гуляка прыгнул на палубу лодки?
+Лишь только взглянула на небо — проснулась.
+Облака ни на что не похожи, что знаю я в этом мире.
+Горизонт обещает рассвет,
+звёзды ещё не погасли,
+летняя ночь...</div></article>
+
+<article class="item"><div class="split"><div><img class="pic" src="s5a.jpg" onclick="om('s5a.jpg','')" alt=""><span class="dt">8 августа 2026 · 18:25 — 19:04</span></div><div class="cap poem">Дождь танцует на открытых ладонях реки,
+ветер стих, заворожённый танцем.
+Последние капли...
+
+Беззаботный бродяга умчался дальше,
+танцевать на крышах домов и кронах деревьев.
+Вольный странник ввысь устремился,
+превратил неба серый лоскут в безграничную синь,
+облака нарядил в кружевные одежды белее снега.
+Река в восхищеньи застыла, отражая небес откровенье.</div></div><img class="pic" src="s5b.jpg" onclick="om('s5b.jpg','')" alt=""></article>
+
+<article class="item"><img class="pic" src="s6.jpg" onclick="om('s6.jpg','')" alt=""><span class="dt">8 августа 2026 · 18:56</span><div class="cap"><p>Дождь убежал, а гладь реки настолько филигранно отражала небо, что, кажется, я иногда забывала дышать от развернувшейся передо мной красоты. Съёмка отражений затянула меня в свою бездонную глубину.</p></div></article>
+
+<article class="item"><img class="pic" src="s7.jpg" onclick="om('s7.jpg','')" alt=""><span class="dt">8 августа 2026 · 19:15</span><div class="cap"><p>Когда я вынырнула и посмотрела на горизонт — туда, где должно быть солнце, моему взору открылась сказочная картина: величественная рыба неизвестной небесной породы медленно плыла по небу кверху брюхом, и — да! — она проглотила солнце. В отражении реки этот сюжет повторялся и выглядел ещё органичнее: казалось, будто рыба только что вынырнула на поверхность воды, потому что удержать солнце внутри не так-то просто. Его горячие лучи нещадно жгли рыбу.</p></div></article>
+
+<article class="item"><img class="pic" src="s8.JPG" onclick="om('s8.JPG','')" alt=""><span class="dt">8 августа 2026 · 19:41</span><div class="cap"><p>И, конечно же, свет победил тьму: облака рассеялись — вот оно, солнце! В симфонии бытия актёры безупречны, финал триумфален. Так происходит всегда.</p></div></article>
+
+<article class="item"><img class="pic" src="s14.jpg" onclick="om('s14.jpg','')" alt=""><span class="dt">10 августа 2026 · 04:49</span><div class="cap"><p>Нужно ехать. Месяц в небе, как запятая, провожает уходящую ночь. Широкий простор реки у горизонта ярко-оранжевого цвета — значит, скоро взойдёт солнце.</p><p>Смена дня и ночи происходит постоянно, но для меня это всегда магия: свет возвращается, проявляя цвета, объём и форму всего, что есть в мире. Я снова вижу симфонию бытия.</p></div></article>
+<article class="item"><div class="split"><div><img class="pic" src="s15a.jpg" onclick="om('s15a.jpg','')" alt=""><span class="dt">21 августа 2026 · 11:39 — 11:53</span></div><div class="cap"><p>Я часами могу смотреть, как волны накатываются на прибрежный песок. Сидя в тени или лёжа на пляже, слушаю их плеск и ветер, запутавшийся в листве деревьев. Это важная часть островной жизни.</p></div></div><img class="pic" src="s15b.jpg" onclick="om('s15b.jpg','')" alt=""></article>
+
+<article class="item"><img class="pic" src="s9.jpg" onclick="om('s9.jpg','')" alt=""><span class="dt">2 сентября 2026 · 02:02</span><div class="cap poem">Ночь. Звёзды играют в прятки —
+облака их надёжно укрыли,
+и луна — как солнце,
+прячет звёзд свеченье в собственном блеске.
+Не найти их сегодня на небе.</div></article>
+
+<article class="item"><div class="split"><div><img class="pic" src="s10a.jpg" onclick="om('s10a.jpg','')" alt=""><span class="dt">6 сентября 2026 · 19:22 — 19:23</span></div><div class="cap"><p>Охота за звёздами в этот раз не удалась: плотная облачность, моросящий дождь. И так продолжалось до следующего вечера. Перед выездом я постаралась просто успокоить ум — для безопасной дороги. Дождь волшебным образом стал утихать. В путь.</p><p>Капли дождя на лобовом стекле, облака, лежащие на спинах гор, и тихое опасение, что где-нибудь на середине пути всё пространство будет закрыто плотным туманом. Обычный осенний вечер. В тот момент невозможно было предположить, что ждёт меня дальше. Никаких чудес не предвиделось...</p></div></div><img class="pic" src="s10b.jpg" onclick="om('s10b.jpg','')" alt=""></article>
+
+<article class="item"><div class="duo"><img class="pic" src="s11a.jpg" onclick="om('s11a.jpg','')" alt=""><img class="pic" src="s11b.jpg" onclick="om('s11b.jpg','')" alt=""></div><span class="dt">6 сентября 2026 · 19:39 — 19:40</span><div class="cap"><p>Сначала я просто сбавила обороты, всё пространство вокруг меня стало заполняться светом солнца, которое каким-то невероятным образом вышло из плотных дождевых облаков. И почти в тот же момент появилась совершенно малиновая радуга.</p></div></article>
+
+<article class="item"><img class="pic" src="s12a.jpg" onclick="om('s12a.jpg','')" alt=""><span class="dt">6 сентября 2026 · 19:41</span><div class="cap"><p>Вокруг полыхало, а надо мной разворачивался безупречный, гигантский малиновый купол.</p></div></article>
+
+<article class="item"><img class="pic" src="s12b.jpg" onclick="om('s12b.jpg','')" alt=""><span class="dt">6 сентября 2026 · 19:42</span><div class="cap"><p>Времени на созерцание было немного, закатное солнце очень быстро уходит за горизонт, а у меня два объекта съёмки: радуга и собственно солнце, благодаря которому она появилась.</p></div></article>
+
+<article class="item"><img class="pic" src="s13a.jpg" onclick="om('s13a.jpg','')" alt=""><span class="dt">6 сентября 2026 · 19:43</span><div class="cap"><p>Конечно же, радуга не помещалась в кадр, лодка была слишком близко к ней. Но я нашла способ, как это сделать —</p></div></article>
+
+<article class="item"><img class="pic" src="s13b.jpg" onclick="om('s13b.jpg','')" alt=""><span class="dt">6 сентября 2026 · 19:45</span><div class="cap"><p>а потом ловила малинового Пегаса.</p><p>Всё, главное снято. Иногда я думаю, что снимаю из жадности, шучу, конечно, чтобы унести с собой всё, что удалось увидеть и прочувствовать. Трофеи были в моих руках. Мотор я так и не глушила, лодка продолжала свой путь.</p></div></article>
+</div>
+
+<div id="vm" style="display:none"><div class="mg">
+<div class="mc" onclick="om('4.jpg','Как возникает шум дождя? Это звук капель от соприкосновения с поверхностью воды, с листьями деревьев и другими объектами? А есть ли звук, когда нет наблюдателя?')"><img src="4.jpg" alt=""><p class="mq">Как возникает шум дождя? Это звук капель от соприкосновения с поверхностью воды, с листьями деревьев и другими объектами? А есть ли звук, когда нет наблюдателя?</p></div>
+<div class="mc" onclick="om('5.jpg','Гладь воды отражает небо, сознание отражает окружающий мир. Какой ум может отражать мир без искажений?')"><img src="5.jpg" alt=""><p class="mq">Гладь воды отражает небо, сознание отражает окружающий мир. Какой ум может отражать мир без искажений?</p></div>
+<div class="mc" onclick="om('6.jpg','Облака меняются ежесекундно, принимая любую форму и цвет, при этом феноменальный мир функционирует безупречно. Нужно ли в таком случае придавать стабильности сверхважное значение?')"><img src="6.jpg" alt=""><p class="mq">Облака меняются ежесекундно, принимая любую форму и цвет, при этом феноменальный мир функционирует безупречно. Нужно ли в таком случае придавать стабильности сверхважное значение?</p></div>
+<div class="mc" onclick="om('7.jpg','Обычно в форме облаков легко найти знакомые объекты мира, иногда это не так. Как познать неведомое?')"><img src="7.jpg" alt=""><p class="mq">Обычно в форме облаков легко найти знакомые объекты мира, иногда это не так. Как познать неведомое?</p></div>
+</div></div>
+
+<section class="buy">
+<h2>Издание «Время открытой воды»</h2>
+<p>Проект доступен в цифровой версии для чтения с экрана, а также в виде коллекционной фотокниги на плотной бумаге с раскрытием на 180°.</p>
+<div class="btns"><a href="https://boosty.to" target="_blank" class="b1">Купить цифровую версию</a><button class="b2" onclick="alert('Заявка на печатное издание открыта')">Заказать печатную книгу</button></div>
+</section>
+</main>
+
+<footer>© 2026 Время открытой воды · Авторский фотопроект</footer>
+
+<div class="mod" id="mod" onclick="cm()">
+<button class="cls" onclick="cm()">Закрыть ×</button>
+<div class="mi" onclick="event.stopPropagation()"><img id="m-img" src="" alt=""><p class="miq" id="mq"></p></div>
+</div>
+
+<script>
+function sm(m){
+document.getElementById('vs').style.display=m==='s'?'block':'none';
+document.getElementById('vm').style.display=m==='m'?'block':'none';
+document.getElementById('ts').className=m==='s'?'tab on':'tab';
+document.getElementById('tm').className=m==='m'?'tab on':'tab';
+window.scrollTo({top:0,behavior:'smooth'});
+}
+function toggleTheme(){
+const b=document.body;
+const btn=document.getElementById('thb');
+b.classList.toggle('dark');
+btn.textContent=b.classList.contains('dark')?'День':'Ночь';
+}
+function om(src,q){
+document.getElementById('m-img').src=src;
+document.getElementById('mq').textContent=q;
+document.getElementById('mod').classList.add('on');
+document.body.classList.add('lock');
+}
+function cm(){
+document.getElementById('mod').classList.remove('on');
+document.body.classList.remove('lock');
+}
+document.addEventListener('keydown',function(e){if(e.key==='Escape')cm()});
+const io=new IntersectionObserver(function(entries){
+entries.forEach(function(en){
+if(en.isIntersecting){en.target.classList.add('show');io.unobserve(en.target)}
+});
+},{threshold:0.08,rootMargin:'0px 0px -30px 0px'});
+document.querySelectorAll('.item').forEach(function(el){io.observe(el)});
+</script>
+</body>
+</html>
